@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai" />
+		<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+		<title>Daily Weather Batch ETL Pipeline with Apache Airflow, Docker &amp; PostgreSQL</title>
+		<style>
+			:root {
+			--bg: #0f172a;
+			--surface: #1e293b;
+			--text: #e2e8f0;
+			--muted: #94a3b8;
+			--accent: #38bdf8;
+			--border: #334155;
+			--todo-bg: #172033;
+			--todo-border: #f59e0b;
+			}
+			body {
+			margin: 0;
+			font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			line-height: 1.65;
+			}
+			.container {
+			max-width: 820px;
+			margin: 0 auto;
+			padding: 3rem 1.25rem 5rem;
+			}
+			header {
+			border-bottom: 1px solid var(--border);
+			padding-bottom: 1.5rem;
+			margin-bottom: 2rem;
+			}
+			.meta {
+			color: var(--muted);
+			font-size: 0.9rem;
+			}
+			h1 {
+			margin: 0.4rem 0 0.6rem;
+			font-size: 2rem;
+			line-height: 1.25;
+			}
+			h2 {
+			margin-top: 2.25rem;
+			font-size: 1.35rem;
+			color: var(--accent);
+			}
+			h3 {
+			margin-top: 1.5rem;
+			font-size: 1.08rem;
+			color: var(--text);
+			}
+			a {
+			color: var(--accent);
+			text-decoration: none;
+			}
+			a:hover {
+			text-decoration: underline;
+			}
+			.card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 1rem 1.25rem;
+			margin: 1rem 0;
+			}
+			.todo {
+			background: var(--todo-bg);
+			border-left: 4px solid var(--todo-border);
+			border-top: 1px solid var(--border);
+			border-right: 1px solid var(--border);
+			border-bottom: 1px solid var(--border);
+			border-radius: 6px;
+			padding: 0.75rem 1rem;
+			margin: 1rem 0;
+			font-size: 0.92rem;
+			color: #fde68a;
+			}
+			.step-badge {
+			display: inline-block;
+			background: #020617;
+			border: 1px solid var(--accent);
+			color: var(--accent);
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			font-size: 0.78rem;
+			font-weight: 600;
+			padding: 0.15rem 0.55rem;
+			border-radius: 999px;
+			margin-right: 0.45rem;
+			vertical-align: middle;
+			}
+			pre {
+			background: #020617;
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 1rem;
+			overflow-x: auto;
+			font-size: 0.88rem;
+			line-height: 1.5;
+			}
+			code {
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			}
+			ul {
+			padding-left: 1.25rem;
+			}
+			li {
+			margin-bottom: 0.45rem;
+			}
+			img.shot {
+			width: 100%;
+			border-radius: 8px;
+			border: 1px solid var(--border);
+			margin-top: 0.75rem;
+			}
+			table.query-results {
+			width: 100%;
+			border-collapse: collapse;
+			margin: 0.75rem 0 1.75rem;
+			font-size: 0.88rem;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			overflow: hidden;
+			}
+			table.query-results th,
+			table.query-results td {
+			padding: 0.55rem 0.85rem;
+			text-align: left;
+			border-bottom: 1px solid var(--border);
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			}
+			table.query-results th {
+			background: #020617;
+			color: var(--accent);
+			font-weight: 600;
+			}
+			table.query-results tr:last-child td {
+			border-bottom: none;
+			}
+			table.query-results td.num,
+			table.query-results th.num {
+			text-align: right;
+			}
+			.tag-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.45rem;
+			margin-top: 0.75rem;
+			}
+			.tag {
+			background: #020617;
+			border: 1px solid var(--border);
+			color: var(--muted);
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			font-size: 0.78rem;
+			padding: 0.15rem 0.55rem;
+			border-radius: 6px;
+			}
+		</style>
+	</head>
+	<body>
+		<main class="container">
+			<header>
+				<div class="meta">Data Engineering Project Page</div>
+				<h1>Daily Weather Batch ETL Pipeline with Apache Airflow, Docker &amp; PostgreSQL</h1>
+				<p class="meta">Scheduled multi-city ingestion, Pandas &amp; NumPy rolling metric transformations, and idempotent PostgreSQL upserts.</p>
+				<nav aria-label="Breadcrumb">
+					<a href="index.html">&larr; Back to Portfolio</a>
+				</nav>
+				<div class="card">
+					<strong>Project Files</strong> &mdash;
+					<a href="./airflow-weather-pipeline.zip" download>Download Project Archive (.zip)</a>
+					<pre style="margin-top: 0.75rem; margin-bottom: 0;"><code>airflow-weather-pipeline/
+├── Dockerfile                      # Custom Airflow image with Python dependencies
+├── docker-compose.yml              # Airflow 3 (apiserver, scheduler, dag-processor) + PostgreSQL 16
+├── dags/
+│   ├── weather_batch_dag.py        # Production Open-Meteo ETL DAG (extract &gt;&gt; transform &gt;&gt; load)
+│   └── simple_weather_etl_dag.py   # Self-contained offline smoke-test DAG with hardcoded data
+├── res/
+│   ├── airflow-dag.png             # DAG graph &amp; run status screenshot
+│   ├── airflow-dashboard.png       # Airflow DAGs dashboard screenshot
+│   └── pgadmin-query-output.png    # PostgreSQL query output screenshot
+└── sql/
+    └── schema.sql                  # daily_weather_metrics table &amp; composite unique constraint</code></pre>
+				</div>
+				
+				<div class="tag-row">
+					<span class="tag">Apache Airflow</span>
+					<span class="tag">Python</span>
+					<span class="tag">pandas</span>
+					<span class="tag">NumPy</span>
+					<span class="tag">PostgreSQL</span>
+					<span class="tag">SQL</span>
+					<span class="tag">APIs</span>
+					<span class="tag">Docker</span>
+				</div>
+			</header>
+			
+			<section>
+				<h2>Overview</h2>
+				<p>
+					A daily batch ETL pipeline that pulls 15 days of historical weather data per city (ending yesterday) from Open-Meteo for five U.S. cities, computes daily temperature swing and 7-day rolling average temperature with Pandas and NumPy, and upserts rows into <code>daily_weather_metrics</code> in PostgreSQL.
+				</p>
+				<ul>
+					<li><strong>Simple <code>extract &gt;&gt; transform &gt;&gt; load</code> DAG:</strong> Uses <code>PythonOperator</code> tasks with straightforward retries and clear task boundaries in the Airflow UI.</li>
+					<li><strong>Idempotent Upserts:</strong> Overlapping daily 15-day windows update existing rows cleanly via <code>ON CONFLICT</code> without creating duplicates.</li>
+					<li><strong>Smoke-Test DAG:</strong> <code>simple_weather_etl_dag.py</code> runs with hardcoded sample data to verify task execution locally without external calls.</li>
+				</ul>
+			</section>
+			
+			<section>
+				<h2>Architecture</h2>
+				<p>
+					All services run inside a single Docker Compose stack: PostgreSQL 16 (mapped to host port <code>5435</code>, hosting both Airflow's metadata database <code>airflow_db</code> and the target analytics database ) alongside Airflow's API server, scheduler (<code>LocalExecutor</code>), and DAG processor.
+				</p>
+				
+				<svg viewBox="0 0 760 120" width="100%" style="max-width: 760px; margin: 1rem 0; font-family: system-ui, sans-serif;">
+					<defs>
+						<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+							<path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+						</marker>
+					</defs>
+					
+					<!-- Boxes -->
+					<rect x="10" y="25" width="150" height="65" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+					<text x="85" y="52" text-anchor="middle" font-weight="bold" fill="#e2e8f0">Extract</text>
+					<text x="85" y="72" text-anchor="middle" font-size="12" fill="#94a3b8">Open-Meteo API</text>
+					
+					<rect x="210" y="25" width="150" height="65" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+					<text x="285" y="52" text-anchor="middle" font-weight="bold" fill="#e2e8f0">Transform</text>
+					<text x="285" y="72" text-anchor="middle" font-size="12" fill="#94a3b8">Pandas &amp; NumPy</text>
+					
+					<rect x="410" y="25" width="150" height="65" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+					<text x="485" y="52" text-anchor="middle" font-weight="bold" fill="#e2e8f0">Load</text>
+					<text x="485" y="72" text-anchor="middle" font-size="12" fill="#94a3b8">psycopg Upsert</text>
+					
+					<rect x="600" y="25" width="150" height="65" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+					<text x="675" y="52" text-anchor="middle" font-weight="bold" fill="#e2e8f0">PostgreSQL 16</text>
+					<text x="675" y="72" text-anchor="middle" font-size="12" fill="#94a3b8">weather_dw</text>
+					
+					<!-- Arrows -->
+					<line x1="160" y1="57" x2="206" y2="57" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+					<line x1="360" y1="57" x2="406" y2="57" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+					<line x1="560" y1="57" x2="596" y2="57" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+				</svg>
+				
+				<img class="shot" src="./res/airflow-dag.png" alt="Airflow weather_batch_dag Graph View" />
+			</section>
+			
+			<section>
+				<h2>ETL Pipeline (Extract, Transform, Load)</h2>
+				<p>
+					Three tasks wired via <code>t_extract &gt;&gt; t_transform &gt;&gt; t_load</code> (see <code>dags/weather_batch_dag.py</code> for the full implementation):
+				</p>
+				
+				<h3><span class="step-badge">STEP 1</span> Extract</h3>
+				<p>Pulls a trailing 15-day window ending yesterday for each city from Open-Meteo and pushes <code>raw_records</code> to XCom.</p>
+				<pre><code>def extract(ds, ti):
+    run_date = date.fromisoformat(ds)
+    end_date = min(run_date - timedelta(days=1), date.today() - timedelta(days=1))
+    start_date = end_date - timedelta(days=14)
+
+    records = []
+    # Omitted API calls to save space - see full code in dag python file.
+
+    ti.xcom_push(key="raw_records", value=records)</code></pre>
+				
+				<h3><span class="step-badge">STEP 2</span> Transform</h3>
+				<p>Computes <code>temp_swing_c</code> and a per-city <code>rolling_7d_avg_c</code> with Pandas and NumPy, then pushes <code>clean_records</code> to XCom.</p>
+				<pre><code>def transform(ti):
+    records = ti.xcom_pull(task_ids="extract", key="raw_records") or []
+    if not records:
+        raise ValueError("No weather records returned from extract.")
+
+    df = pd.DataFrame(records)
+    for col in ["temp_high_c", "temp_low_c", "temp_avg_c", "rain_mm", "max_wind_kmh"]:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    df = df.dropna(subset=["city", "observation_date", "temp_high_c", "temp_low_c"])
+    df = df.sort_values(["city", "observation_date"]).reset_index(drop=True)
+
+    # Fill missing temp_avg_c from high/low if needed, then compute swing and 7-day rolling mean
+    avg_fallback = np.round((df["temp_high_c"] + df["temp_low_c"]) / 2.0, 2)
+    df["temp_avg_c"] = np.round(df["temp_avg_c"].fillna(avg_fallback), 2)
+    df["temp_high_c"] = np.round(df["temp_high_c"], 2)
+    df["temp_low_c"] = np.round(df["temp_low_c"], 2)
+    df["temp_swing_c"] = np.round(df["temp_high_c"] - df["temp_low_c"], 2)
+    df["rolling_7d_avg_c"] = np.round(
+        df.groupby("city")["temp_avg_c"]
+        .transform(lambda s: s.rolling(7, min_periods=1).mean())
+        .to_numpy(),
+        2,
+    )
+    df["rain_mm"] = np.round(df["rain_mm"].fillna(0.0), 2)
+    df["max_wind_kmh"] = np.round(df["max_wind_kmh"].fillna(0.0), 2)
+
+    ti.xcom_push(key="clean_records", value=df.to_dict(orient="records"))</code></pre>
+				
+				<h3><span class="step-badge">STEP 3</span> Load</h3>
+				<p>Batch-upserts <code>clean_records</code> into <code>daily_weather_metrics</code> on <code>(city, observation_date)</code> with <code>psycopg</code>.</p>
+				<pre><code>def load(ti):
+    records = ti.xcom_pull(task_ids="transform", key="clean_records") or []
+    if not records:
+        raise ValueError("No transformed records to load.")
+
+    db_url = os.getenv("WEATHER_DB_CONN", DEFAULT_DB_URL)
+    with psycopg.connect(db_url) as conn:
+        with conn.cursor() as cur:
+            cur.executemany(UPSERT_SQL, records)
+        conn.commit()
+
+    print(f"Upserted {len(records)} rows into daily_weather_metrics.")</code></pre>
+			</section>
+			
+			<section>
+				<h2>Database Schema &amp; Local Setup</h2>
+				<p>
+					The warehouse table enforces uniqueness on <code>(city, observation_date)</code> and tracks row refresh timestamps automatically via <code>updated_at</code>.
+				</p>
+				<pre><code>CREATE TABLE IF NOT EXISTS daily_weather_metrics (
+    id SERIAL PRIMARY KEY,
+    city VARCHAR(100) NOT NULL,
+    observation_date DATE NOT NULL,
+    temp_high_c NUMERIC(5, 2) NOT NULL,
+    temp_low_c NUMERIC(5, 2) NOT NULL,
+    temp_avg_c NUMERIC(5, 2) NOT NULL,
+    temp_swing_c NUMERIC(5, 2) NOT NULL,
+    rolling_7d_avg_c NUMERIC(5, 2) NOT NULL,
+    rain_mm NUMERIC(6, 2) NOT NULL DEFAULT 0.0,
+    max_wind_kmh NUMERIC(6, 2) NOT NULL DEFAULT 0.0,
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (city, observation_date)
+);</code></pre>
+				
+				<h3>Create Docker Image and Container</h3>
+				<pre><code>docker build -t airflow-weather-pipeline:3.4.0 .
+docker compose up -d</code></pre>
+				
+				<h3>Airflow DAGs - http://localhost:8080/dags</h3>
+				<img class="shot" src="./res/airflow-dashboard.png" alt="Airflow DAGs Dashboard" />
+			</section>
+			
+			<section>
+				<h2>Sample Query &amp; Warehouse Output</h2>
+				<pre><code>SELECT * FROM public.daily_weather_metrics
+ORDER BY id ASC</code></pre>
+				<img class="shot" src="./res/pgadmin-query-output.png" alt="pgAdmin daily_weather_metrics Query Results" />
+			</section>
+			
+			<section>
+				<h2>Future Extensions</h2>
+				<ul>
+					<li><strong>More NumPy / Pandas Metrics:</strong> Add straightforward metrics like a 30-day rolling average, Fahrenheit conversions, or weekly rain totals without overcomplicating the table.</li>
+					<li><strong>Looker Studio Dashboard:</strong> Connect PostgreSQL to Looker Studio to chart city temperature trends and daily swings visually.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>
