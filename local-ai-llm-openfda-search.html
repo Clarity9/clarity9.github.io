@@ -231,7 +231,7 @@ Reports involving MRI failures include:
 - Report #10000651: The implantable pulse generator (IPG) exhibited a full reset. The right atrial (RA) lead exhibited noise and far field R-wave (FFRW) over-sensing. The right ventricular (RV) lead exhibited short ventricular to ventricular intervals. The IPG was reprogrammed, and the RA and RV leads remain in use.</code></pre>
 				
 				<h3>Verifying 3 Cited Reports in PostgreSQL (Preserving LLM Result Order)</h3>
-				<<pre><code>SELECT *
+				<pre><code>SELECT *
 FROM public.openfda_device_events
 WHERE report_number IN (
   '10000697',
